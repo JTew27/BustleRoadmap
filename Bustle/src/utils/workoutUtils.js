@@ -59,3 +59,19 @@ export function getRoutineForDay(dayId, routine, exercises){
         return { ...item, exercise }// copy every field of item and add the exercise object to it
     })
 }
+
+export function getLastSets(workouts, sets, exerciseId){
+     // FILTER + SOME: keep only workouts that have at least one set for this exercise.
+    //   .filter → keeps the workouts where the test returns true
+    //   .some   → true if ANY set matches both this workout and this exercise
+    const workoutsWithExercise = workouts.filter(w =>
+        sets.some(s => s.workoutId === w.id && s.exerciseId === exerciseId)
+    )
+
+    
+    if (workoutsWithExercise.length === 0) return []
+    // TOSORTED + LOCALECOMPARE: sort a copy by date, newest first.
+    //   b.date.localeCompare(a.date) → b before a = descending order
+    const newestFirst = workoutsWithExercise.toSorted((a, b) => b.date.localeCompare(a.date))
+    return getSetsForExercise(newestFirst[0].id, exerciseId, sets)
+}

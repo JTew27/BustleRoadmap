@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import { workouts, sets } from '../data/sampleData'
-import { getPreviousSets, getLastCompleteDate, getRoutineForDay} from './workoutUtils'
+import { getPreviousSets, getLastCompleteDate, getRoutineForDay, getLastSets} from './workoutUtils'
 
 
 describe('getPreviousSets', () => {
@@ -77,3 +77,15 @@ describe('getRoutineForDay', () => {
   });
 } )
 
+describe('getLastSets', () => {
+  test('returns the sets from the most recent workout that included the exercise', () => {
+    expect(getLastSets(workouts, sets, 5)).toEqual([
+      { workoutId: 105, exerciseId: 5, setNumber: 1, weight: 15, reps: 8 }  
+    ])
+  })
+
+  test('returns [] for an exercise never done', () => {
+    expect(getLastSets(workouts, sets, 99)).toEqual([])
+  })
+}
+)
