@@ -23,3 +23,12 @@ p{
   
 }
 
+.set-row{
+  display: flex;
+
+  align-items: center; /* vertical centering*/
+  gap: 8px; /* space between items*/
+  margin-bottom: 4px; /*space below each row*/
+
+}
+
