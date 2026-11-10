@@ -1,8 +1,9 @@
-import {useState} from 'react'
+import {useState, useEffect} from 'react'
 import {workouts, sets} from '../data/sampleData'
 import {getLastSets} from '../utils/workoutUtils'
+import {db} from '../db'
 
-export function ExerciseCard({ item}){
+export function ExerciseCard({ item, workoutId}){
   
 
     //state: rows = current valuue, setRows = function to update the value of rows
@@ -18,6 +19,42 @@ export function ExerciseCard({ item}){
     })))
 
     const lastSets = getLastSets(workouts, sets, item.exerciseId)
+
+    useEffect(() => {
+        async function loadSets() {
+            const saved= await db.sets
+            .where({workoutId: workoutId})
+            .and(s => s.positionOrder === item.positionOrder)
+            .toArray()
+            setRows(prev => prev.map(row => {
+                const savedSet = saved.find(s => s.setNumber === row.setNumber)
+                return savedSet ? { ...row, weight: savedSet.weight ?? "", reps: savedSet.reps ?? "" } : row
+            }))
+        }
+        loadSets()
+    }, [workoutId, item.positionOrder])
+
+
+
+    //Save one row into the database
+    async function saveSet(row) {
+        //PUT insert or overwrite is a wet with the same key already exists
+
+        await db.sets.put({
+            workoutId,
+            positionOrder: item.positionOrder,
+            setNumber: row.setNumber,
+            exerciseId: item.exerciseId,
+            isWarmup: item.isWarmup,
+
+            //Ternary an empty boc is saved as null 
+            //number ("") would give 0 
+            weight: row.weight === "" ? null : Number(row.weight),
+            reps: row.reps === "" ? null : Number(row.reps)
+        })
+    }
+        
+
     return(
         <div className="exercise-card" >
             <h2>{item.exercise.name}</h2>
@@ -54,6 +91,7 @@ export function ExerciseCard({ item}){
                      newRows[index] = {...newRows[index], weight: e.target.value} // update the weight of the curr`ent row
                      //setRows(newRows) // update the state with the new array
                      setRows(newRows) // update the state with the new array
+                     saveSet(newRows[index]) // save the current row to the database
                      }} />
 
                     <input
@@ -61,6 +99,7 @@ export function ExerciseCard({ item}){
                             const newRows = [...rows] // copy the current rows array, if removed ..rows the other arrays dissappear
                             newRows[index] = {...newRows[index], reps: e.target.value} // update the reps of the current row
                             setRows(newRows) // update the state with the new array
+                            saveSet(newRows[index]) // save the current row to the database
                           }} />
                         
 
@@ -68,7 +107,7 @@ export function ExerciseCard({ item}){
                     )
 })}
 
-              <pre>{JSON.stringify(rows, null, 2)}</pre>
+             {/* <pre>{JSON.stringify(rows, null, 2)}</pre> */}
         </div>
     )
 }
