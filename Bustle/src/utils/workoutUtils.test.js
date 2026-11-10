@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import { workouts, sets } from '../data/sampleData'
-import { getPreviousSets, getLastCompleteDate, getRoutineForDay, getLastSets, getCompletedWorkouts} from './workoutUtils'
+import { getPreviousSets, getLastCompleteDate, getRoutineForDay, getLastSets, getCompletedWorkouts, getLastSessionSets} from './workoutUtils'
 
 
 describe('getPreviousSets', () => {
@@ -117,4 +117,109 @@ test('drops workout when there are no reps in the set', () => {
     expect(completedWorkouts).toEqual([])
   } 
 )
+})
+
+describe('getLastSessionSets', ()=> {
+
+  test('return the sets from the newest previous session', () => {
+
+    const workouts = [
+      { id: 1, date: "2026-11-01", dayId: 1 },
+      { id: 2, date: "2026-11-05", dayId: 1 },
+    ]
+
+    const sets = [
+      { workoutId: 1, exerciseId: 5, isWarmup: false, setNumber: 1, weight: 15,   reps: 8 },
+      { workoutId: 2, exerciseId: 5, isWarmup: false, setNumber: 1, weight: 17.5, reps: 7 },
+    ]
+
+    const result = getLastSessionSets(workouts, sets, {exerciseId: 5, isWarmup:false, excludeWorkoutId:99 })
+
+    expect(result).toEqual([
+      {workoutId: 2, exerciseId: 5, isWarmup: false, setNumber: 1, weight: 17.5, reps: 7},
+    ])
+
+  })
+
+   test('ignores the current workout', () => {
+
+    const workouts = [
+      { id: 1, date: "2026-11-01", dayId: 1 },
+      { id: 2, date: "2026-11-05", dayId: 1 },
+    ]
+
+    const sets = [
+      { workoutId: 1, exerciseId: 5, isWarmup: false, setNumber: 1, weight: 15,   reps: 8 },
+      { workoutId: 2, exerciseId: 5, isWarmup: false, setNumber: 1, weight: 17.5, reps: 7 },
+    ]
+
+    const result = getLastSessionSets(workouts, sets, {exerciseId: 5, isWarmup:false, excludeWorkoutId: 2 })
+
+    expect(result).toEqual([
+      {workoutId: 1, exerciseId: 5, isWarmup: false, setNumber: 1, weight: 15, reps: 8},
+    ])
+
+  })
+
+  test('checks warmup', () => {
+
+    const workouts = [
+      { id: 1, date: "2026-11-01", dayId: 1 },
+      { id: 2, date: "2026-11-05", dayId: 1 },
+    ]
+
+    const sets = [
+      { workoutId: 1, exerciseId: 5, isWarmup: true, setNumber: 1, weight: 15,   reps: 8 },
+      { workoutId: 2, exerciseId: 5, isWarmup: false, setNumber: 1, weight: 17.5, reps: 7 },
+    ]
+
+    const result = getLastSessionSets(workouts, sets, {exerciseId: 5, isWarmup:true, excludeWorkoutId: 2 })
+
+    expect(result).toEqual([
+      {workoutId: 1, exerciseId: 5, isWarmup: true, setNumber: 1, weight: 15, reps: 8},
+    ])
+
+  })
+
+  test('ignores sets with no reps', () => {
+
+    const workouts = [
+      { id: 1, date: "2026-11-01", dayId: 1 },
+      { id: 2, date: "2026-11-05", dayId: 1 },
+    ]
+
+    const sets = [
+      { workoutId: 1, exerciseId: 5, isWarmup: false, setNumber: 1, weight: 15,   reps: 8 },
+      { workoutId: 2, exerciseId: 5, isWarmup: false, setNumber: 1, weight: null, reps: null },
+    ]
+
+    const result = getLastSessionSets(workouts, sets, {exerciseId: 5, isWarmup:false, excludeWorkoutId: 99
+     })
+
+    expect(result).toEqual([
+      {workoutId: 1, exerciseId: 5, isWarmup: false, setNumber: 1, weight: 15,   reps: 8 },
+    ])
+
+  })
+
+  test('returns [] for an exercise never done before', () => {
+
+    const workouts = [
+      { id: 1, date: "2026-11-01", dayId: 1 },
+      { id: 2, date: "2026-11-05", dayId: 1 },
+    ]
+
+    const sets = [
+      { workoutId: 1, exerciseId: 5, isWarmup: false, setNumber: 1, weight: 15,   reps: 8 },
+      { workoutId: 2, exerciseId: 5, isWarmup: false, setNumber: 1, weight: 17.5, reps: 7 },
+    ]
+
+    const result = getLastSessionSets(workouts, sets, {exerciseId: 1, isWarmup:false, excludeWorkoutId: 99 })
+
+    expect(result).toEqual(
+      [],
+    )
+
+  })
+
 })

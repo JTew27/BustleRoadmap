@@ -84,3 +84,28 @@ export function getTodayDate(){
 export function getCompletedWorkouts(workouts, sets){
     return workouts.filter(w => sets.some(s => s.workoutId === w.id && s.reps !== null))
 }
+
+export function getLastSessionSets(workouts, sets, {exerciseId, isWarmup, excludeWorkoutId}){
+
+
+    //keep a set only if all four rules are true
+    const matching = sets.filter(s => s.exerciseId === exerciseId &&
+        s.isWarmup === isWarmup && s.reps !== null &&
+        s.workoutId !== excludeWorkoutId
+    )
+
+    if (matching.length === 0) return []
+
+    const workoutWithSets = workouts.filter(w => matching.some(s => s.workoutId === w.id))
+
+    if (workoutWithSets.length === 0)return[]
+
+    //TOSORTED = locale compare a sorted COPY, newset data first (b before a)
+    
+    const newest = workoutWithSets.toSorted((a,b) => b.date.localeCompare(a.date))[0]
+    //[0] newest item is now first in the array
+
+    return matching.filter(s => s.workoutId === newest.id)
+    .toSorted((a,b) => a.setNumber - b.setNumber)
+
+}
