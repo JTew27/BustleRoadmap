@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import { workouts, sets } from '../data/sampleData'
-import { getPreviousSets, getLastCompleteDate, getRoutineForDay, getLastSets} from './workoutUtils'
+import { getPreviousSets, getLastCompleteDate, getRoutineForDay, getLastSets, getCompletedWorkouts} from './workoutUtils'
 
 
 describe('getPreviousSets', () => {
@@ -89,3 +89,32 @@ describe('getLastSets', () => {
   })
 }
 )
+
+describe('getCompletedWorkouts', () => {
+  test('returns the workouts that have at least one set', () => {
+   
+
+    const workouts = [{ id: 101,  date: "2026-10-18" , dayId: 1}]
+    const sets =[ { workoutId: 101, exerciseId: 5, setNumber: 3, weight: 10, reps: 7 }]
+
+    const completedWorkouts = getCompletedWorkouts(workouts, sets)
+
+    expect(completedWorkouts).toEqual([{ id:101, date: "2026-10-18", dayId: 1}])
+  }
+    
+  )
+
+  test('returns [] when no workouts have sets', () => {
+    const emptySets = []
+    const completedWorkouts = getCompletedWorkouts(workouts, emptySets)
+    expect(completedWorkouts).toEqual([])
+  }
+)
+test('drops workout when there are no reps in the set', () => {
+    const emptyWorkouts = [{id:100, date:'2026-10-16', dayId:1}]
+    const sets = [{workoutId: 100, exerciseId:5, setNumber: 1, weight: 15, reps: null}]
+    const completedWorkouts = getCompletedWorkouts(emptyWorkouts, sets)
+    expect(completedWorkouts).toEqual([])
+  } 
+)
+})

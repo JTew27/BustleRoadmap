@@ -75,3 +75,12 @@ export function getLastSets(workouts, sets, exerciseId){
     const newestFirst = workoutsWithExercise.toSorted((a, b) => b.date.localeCompare(a.date))
     return getSetsForExercise(newestFirst[0].id, exerciseId, sets)
 }
+
+export function getTodayDate(){
+   
+    return new Date().toISOString().split('T')[0] // "YYYY-MM-DD"
+}
+
+export function getCompletedWorkouts(workouts, sets){
+    return workouts.filter(w => sets.some(s => s.workoutId === w.id && s.reps !== null))
+}
