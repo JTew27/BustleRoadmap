@@ -13,7 +13,7 @@ p{
 .day-card{
   border: 2px solid var(--accent);
    border-left-width: 6px;
-   padding: 4;
+   padding: 4px;
    
 }
 .day-list {

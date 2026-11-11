@@ -35,9 +35,8 @@ function App() {
 
     const existingWorkout = await db.workouts
     .where({dayId: dayId})
-    .and (w => w.date === today)
+    .and (w => w.date === today && !w.finishedAt)
     .first()
-
     //ternary resue the existing workouts id or create a new workout
     const id = existingWorkout ? existingWorkout.id : await db.workouts.add({ dayId, date: today})
 
@@ -48,11 +47,12 @@ function App() {
       
       return (
         <div>
-         <WorkoutScreen dayId = {activeDayId} workoutId = {activeWorkoutId}></WorkoutScreen>
+         <WorkoutScreen dayId = {activeDayId} workoutId = {activeWorkoutId} onFinish = {() => { setActiveDayId(null); setActiveWorkoutId(null); }}></WorkoutScreen>
           <button onClick={() => { setActiveDayId(null); setActiveWorkoutId(null); }}>Home</button>
         </div>
       )
-    } 
+    }
+  
 return (
     <>
       <section id="center">

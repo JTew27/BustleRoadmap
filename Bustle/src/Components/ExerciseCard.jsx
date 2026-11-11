@@ -1,16 +1,35 @@
 import {useState, useEffect} from 'react'
-import {workouts, sets} from '../data/sampleData'
-import {getLastSets} from '../utils/workoutUtils'
+import {getLastSessionSets} from '../utils/workoutUtils'
 import {db} from '../db'
 
 export function ExerciseCard({ item, workoutId}){
-  
-
     //state: rows = current valuue, setRows = function to update the value of rows
+    
+    const [lastSets, setLastSets] = useState(
+       []
+    )
+
+    useEffect(() => {
+        async function loadLastSets(){
+            // a wrokout doesnt know what exercise it contains as they are stored seperately so i cant filter workouts by exercise
+            const workouts = await db.workouts.toArray()
+
+            const sets = await db.sets.where({ exerciseId: item.exerciseId}).toArray()
+            
+            const previous = getLastSessionSets(workouts, sets,{
+                exerciseId: item.exerciseId, // which exercise is this card?
+                isWarmup: item.isWarmup, //is this a warmup card? to match
+                excludeWorkoutId: workoutId, // the current workout youre in now: dont count it 
+            })
+
+            setLastSets(previous)
+        }
+        loadLastSets()
+    }, [item.exerciseId, item.isWarmup, workoutId])
+
     // Array.from builds an array of length item.targetSets, and for each index, it creates an object with setNumber, weight, and reps properties
     // (_, index) => runs once per index, and the underscore is a placeholder for the first argument which is not used
     // ({}) round brackets are used to return an object from the arrow function
-
    const [rows, setRows] = useState(
     Array.from({ length: item.targetSets }, (_, index) => ({
       setNumber: index + 1,
@@ -18,7 +37,7 @@ export function ExerciseCard({ item, workoutId}){
       reps: ""
     })))
 
-    const lastSets = getLastSets(workouts, sets, item.exerciseId)
+    
 
     useEffect(() => {
         async function loadSets() {
