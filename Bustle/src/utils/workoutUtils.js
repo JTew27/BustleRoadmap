@@ -109,3 +109,11 @@ export function getLastSessionSets(workouts, sets, {exerciseId, isWarmup, exclud
     .toSorted((a,b) => a.setNumber - b.setNumber)
 
 }
+
+//When I add an exercise, getNextPosition gives it the next free slot (highest + 1), so its card goes at the bottom and its sets never overwrite another exercise
+export function getNextPosition(entries){
+
+    const positions = entries.map(e => e.positionOrder)
+
+    return Math.max(0, ...positions) + 1
+}

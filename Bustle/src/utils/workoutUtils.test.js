@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import { workouts, sets } from '../data/sampleData'
-import { getPreviousSets, getLastCompleteDate, getRoutineForDay, getLastSets, getCompletedWorkouts, getLastSessionSets} from './workoutUtils'
+import { getPreviousSets, getLastCompleteDate, getRoutineForDay, getLastSets, getCompletedWorkouts, getLastSessionSets, getNextPosition} from './workoutUtils'
 
 
 describe('getPreviousSets', () => {
@@ -223,3 +223,38 @@ describe('getLastSessionSets', ()=> {
   })
 
 })
+
+describe ('getNextPosition',()=> {
+
+  test('returns 1 for an empty workout', () => {
+
+    const workouts = []
+
+    const result = getNextPosition(workouts)
+
+    expect(result).toBe(1)
+     
+
+  })
+
+  test('returns one more than the highest position', () => {
+    
+    const workouts = [{ positionOrder: 1}, {positionOrder: 2}]
+    const result = getNextPosition(workouts)
+
+    expect(result).toBe(3)
+    
+  })
+
+  test('uses the highest position, not the count, when there are gaps', () => {
+
+     const workouts = [{ positionOrder: 1}, {positionOrder: 4}]
+    const result = getNextPosition(workouts)
+
+    expect(result).toBe(5)
+  })
+
+
+}
+)
+
