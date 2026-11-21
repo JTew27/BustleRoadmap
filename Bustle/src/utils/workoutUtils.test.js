@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import { workouts, sets } from '../data/sampleData'
-import { getPreviousSets, getLastCompleteDate, getRoutineForDay, getLastSets, getCompletedWorkouts, getLastSessionSets, getNextPosition, getPreviousWorkout} from './workoutUtils'
+import { getPreviousSets, getLastCompleteDate, getRoutineForDay, getLastSets, getCompletedWorkouts, getLastSessionSets, getNextPosition, getPreviousWorkout, buildEntries, attachExercises, groupByExercise} from './workoutUtils'
 
 
 describe('getPreviousSets', () => {
@@ -303,5 +303,134 @@ const act = getPreviousWorkout(workouts, 2)
 
 expect(act).toEqual({id: 1, dayId: 2, date: "2026-11-10", finishedAt: "2026-11-10T09:00:00Z"})
 })
+
+})
+
+describe('buildEntries', () => {
+
+  test('returns [] when there is nothing to copy', () => {
+    // ARRANGE: first time doing this day, so there is no previous exercise list
+    const sourceEntries = []
+
+    // ACT: copy "nothing" into new workout 9
+    const result = buildEntries(sourceEntries, 9)
+
+    // ASSERT: nothing in, nothing out (the new workout starts empty)
+    expect(result).toEqual([])
+  })
+
+  test('copies each entry into the new workout without its old id', () => {
+    // ARRANGE: last time's exercise list (workout 8), exactly as it would come out of the database
+    const sourceEntries = [
+      // a warm-up card: 1 set
+      { id: 21, workoutId: 8, exerciseId: 1,  positionOrder: 1, isWarmup: true,  targetSets: 1, repMin: 6,  repMax: 8 },
+      // a working card: 3 sets, different exercise and rep range
+      { id: 22, workoutId: 8, exerciseId: 31, positionOrder: 2, isWarmup: false, targetSets: 3, repMin: 10, repMax: 12 },
+    ]
+
+    // ACT: copy it into new workout 9
+    const result = buildEntries(sourceEntries, 9)
+
+    // ASSERT: worked out by hand. Same two rows, same order, but:
+    //   - workoutId is now 9 (the copies belong to the NEW workout)
+    //   - NO id (the database will give each copy a fresh one)
+    //   - NO repMin / repMax (the rep range is read from the exercise, not stored per card)
+    //   - exerciseId, positionOrder, isWarmup and targetSets kept exactly
+    expect(result).toEqual([
+      { workoutId: 9, exerciseId: 1,  positionOrder: 1, isWarmup: true,  targetSets: 1 },
+      { workoutId: 9, exerciseId: 31, positionOrder: 2, isWarmup: false, targetSets: 3 },
+    ])
+  })
+
+})
+
+
+describe('attachExercises',() => {
+
+    test('returns [] when the workout has no exercises', () => {
+      const entries = []
+
+       const exercises = [
+      { id: 1, name: "Bench Press", type: "smith", increment: 2.5, muscleGroup: "Chest" },
+      { id: 5, name: "Weighted Pull-ups", type: "bodyweight", increment: 2.5, muscleGroup: "Back" },
+    ];
+
+    const result = attachExercises(entries, exercises)
+
+    expect(result).toEqual([])
+    })
+
+    test('attaches the matching exercise to each entry', () => {
+
+      const exercises = [
+      { id: 1,  name: "Bench Press",    type: "barbell", muscleGroup: "Chest" },
+      { id: 31, name: "Cable Pushdown", type: "V-bar",   muscleGroup: "Triceps" },
+      { id: 40, name: "Pec Deck",       type: "machine", muscleGroup: "Chest" },   // not used: proves only matches are attached
+      ]
+
+    const entries = [
+      { id: 23, workoutId: 9, exerciseId: 31, positionOrder: 1 },   // pushdown FIRST: proves it matches by id, not by list order
+      { id: 24, workoutId: 9, exerciseId: 1,  positionOrder: 2 },
+    ]
+
+    const result = attachExercises(entries,exercises)
+
+    expect(result).toEqual([
+       { id: 23, workoutId: 9, exerciseId: 31, positionOrder: 1, exercise: { id:31, name: "Cable Pushdown", type: "V-bar", muscleGroup: "Triceps"}},
+      {id: 24, workoutId: 9, exerciseId: 1,  positionOrder: 2, exercise:{ id:1, name:'Bench Press', type: "barbell", muscleGroup: "Chest"} },
+    ])
+    })
+  }
+)
+
+
+describe('groupByExercise', () => {
+
+  // SHARED TEST DATA: two exercise rows, reused by the tests below (the function only reads them)
+  const bench    = { id: 1,  name: "Bench Press" }
+  const pushdown = { id: 31, name: "Cable Pushdown" }
+
+  // three cards, already sorted by positionOrder, exactly as WorkoutScreen would have them
+  const pushdownWorking = { id: 5, exerciseId: 31, positionOrder: 1, isWarmup: false, exercise: pushdown }  // pushdown FIRST
+  const benchWarmup     = { id: 6, exerciseId: 1,  positionOrder: 2, isWarmup: true,  exercise: bench }
+  const benchWorking    = { id: 7, exerciseId: 1,  positionOrder: 3, isWarmup: false, exercise: bench }
+
+  test('returns [] when there are no cards', () => {
+    // ARRANGE: an empty workout
+    const cards = []
+
+    // ACT
+    const result = groupByExercise(cards)
+
+    // ASSERT: nothing in, nothing out
+    expect(result).toEqual([])
+  })
+
+  test('puts the warm-up and working entry of one exercise in the same group', () => {
+    // ARRANGE: only the two Bench cards
+    const cards = [benchWarmup, benchWorking]
+
+    // ACT
+    const result = groupByExercise(cards)
+
+    // ASSERT: ONE group (not two), warm-up card in the warmup slot, working card in the working slot
+    expect(result).toEqual([
+      { exerciseId: 1, exercise: bench, warmup: benchWarmup, working: benchWorking },
+    ])
+  })
+
+  test('keeps exercises separate, in card order, with no warmup field when there is none', () => {
+    // ARRANGE: all three cards; Pushdown is position 1 even though its exerciseId (31) is bigger
+    const cards = [pushdownWorking, benchWarmup, benchWorking]
+
+    // ACT
+    const result = groupByExercise(cards)
+
+    // ASSERT: TWO groups, Pushdown first (its card came first), and Pushdown has NO warmup field
+    expect(result).toEqual([
+      { exerciseId: 31, exercise: pushdown, working: pushdownWorking },
+      { exerciseId: 1,  exercise: bench,    warmup: benchWarmup, working: benchWorking },
+    ])
+  })
 
 })
