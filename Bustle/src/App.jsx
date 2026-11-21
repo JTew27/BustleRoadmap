@@ -1,7 +1,7 @@
 import { useState, useEffect} from 'react'
 import './App.css'
 import { days } from './data/sampleData'
-import { getLastCompleteDate, formatDate, getTodayDate, getCompletedWorkouts } from './utils/workoutUtils'
+import { getLastCompleteDate, formatDate, getTodayDate, getCompletedWorkouts,getPreviousWorkout, buildEntries } from './utils/workoutUtils'
 import {DayCard} from './Components/DayCard'
 import {WorkoutScreen} from './Components/WorkoutScreen'
 import { db } from './db'
@@ -37,8 +37,24 @@ function App() {
     .where({dayId: dayId})
     .and (w => w.date === today && !w.finishedAt)
     .first()
-    //ternary resue the existing workouts id or create a new workout
-    const id = existingWorkout ? existingWorkout.id : await db.workouts.add({ dayId, date: today})
+  
+    if(existingWorkout){
+      setActiveWorkoutId(existingWorkout.id)
+      setActiveDayId(dayId)  
+      return
+    }
+
+    const allworkouts = await db.workouts.toArray()
+    const previous = getPreviousWorkout(allworkouts, dayId)
+
+    const sourceEntries = previous
+    ? await db.workoutExercises.where({ workoutId: previous.id}).toArray()
+    : []
+
+    const id = await db.workouts.add({ dayId, date: today})
+    await db.workoutExercises.bulkAdd(buildEntries(sourceEntries, id))
+
+    
 
     setActiveWorkoutId(id)
     setActiveDayId(dayId)  

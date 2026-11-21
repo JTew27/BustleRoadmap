@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import { workouts, sets } from '../data/sampleData'
-import { getPreviousSets, getLastCompleteDate, getRoutineForDay, getLastSets, getCompletedWorkouts, getLastSessionSets, getNextPosition} from './workoutUtils'
+import { getPreviousSets, getLastCompleteDate, getRoutineForDay, getLastSets, getCompletedWorkouts, getLastSessionSets, getNextPosition, getPreviousWorkout} from './workoutUtils'
 
 
 describe('getPreviousSets', () => {
@@ -258,3 +258,50 @@ describe ('getNextPosition',()=> {
 }
 )
 
+describe ('getPreviousWorkout', ()=> {
+
+test('returns null when the day has never been finished before',() => {
+
+   const workouts = [
+        { id: 1, dayId: 2, date: "2026-11-10", finishedAt: "" },  // A: older, day 2
+       
+        { id: 3, dayId: 1, date: "2026-11-13", finishedAt: "2026-11-13T10:00:00Z" },  // C: newest overall, but day 1
+    ]
+   const act = getPreviousWorkout(workouts, 2)
+
+  expect(act).toBe(null)
+})
+
+test('returns the most recent finshed workout',() => {
+
+  //three workouts to test
+  const workouts = [
+        { id: 1, dayId: 2, date: "2026-11-10", finishedAt: "2026-11-10T09:00:00Z" },  // A: older, day 2
+        { id: 2, dayId: 2, date: "2026-11-12", finishedAt: "2026-11-12T18:00:00Z" },  // B: newest day 2 ← answer
+        { id: 3, dayId: 1, date: "2026-11-13", finishedAt: "2026-11-13T10:00:00Z" },  // C: newest overall, but day 1
+    ]
+
+    //Act ask for day 2s 
+    const result = getPreviousWorkout(workouts, 2)
+
+    expect(result).toEqual(
+      { id: 2, dayId: 2, date: "2026-11-12", finishedAt: "2026-11-12T18:00:00Z"}
+    )
+})
+
+
+
+test('ignores an unfinished workout even if its newer',() => {
+
+const workouts = [
+      { id: 1, dayId: 2, date: "2026-11-10", finishedAt: "2026-11-10T09:00:00Z" },  // A: older, day 2
+      { id: 2, dayId: 2, date: "", finishedAt: "" },  // B: newest day 2 ← answer
+      { id: 3, dayId: 1, date: "2026-11-13", finishedAt: "2026-11-13T10:00:00Z" },  // C: newest overall, but day 1
+    ]
+
+const act = getPreviousWorkout(workouts, 2)
+
+expect(act).toEqual({id: 1, dayId: 2, date: "2026-11-10", finishedAt: "2026-11-10T09:00:00Z"})
+})
+
+})

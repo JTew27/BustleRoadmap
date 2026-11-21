@@ -1,5 +1,6 @@
 
 
+
 export function getPreviousSets(workouts, exerciseId, sets, currentWorkoutId){// return the set for exerciseId from the most recent workout before currentWorkoutId
    //find the current workout date
     const currentWorkout = workouts.find( w=> w.id === currentWorkoutId)
@@ -116,4 +117,60 @@ export function getNextPosition(entries){
     const positions = entries.map(e => e.positionOrder)
 
     return Math.max(0, ...positions) + 1
+}
+
+export function getPreviousWorkout(workouts, dayId){
+    
+    const dayWorkouts = workouts.filter( w => w.dayId === dayId && w.finishedAt)
+
+    if (dayWorkouts.length === 0){
+        return null
+    }
+
+    const newestFirst =  dayWorkouts.toSorted((a,b) => b.finishedAt.localeCompare(a.finishedAt))
+
+    return newestFirst[0] // the whole workout object, so the caller gets its id as well as its date
+}
+
+export function buildEntries(sourceEntries, workoutId){
+
+    return sourceEntries.map(({exerciseId, positionOrder, isWarmup, targetSets}) =>
+    ({
+    workoutId,
+    exerciseId,
+    positionOrder,
+    isWarmup,
+    targetSets,
+    })
+    )
+}
+
+export function attachExercises(entries, exercises){
+
+ return entries.map(item => {
+    //find exercise row whose id matches this entry
+        const exercise = exercises.find(ex => ex.id === item.exerciseId)
+        return {...item, exercise }// copy every field of item and add the exercise object to it
+    })
+}
+
+export function groupByExercise(cards){
+
+    const groups = [ ]
+
+    //searches for groups made so far 
+    //use of let as could be reassigned on the next line
+    for (const card of cards){
+        let group = groups.find(g => g.exerciseId === card.exerciseId)
+         //if no group create one
+         if(!group){
+            group = {exerciseId: card.exerciseId, exercise:card.exercise}
+            groups.push(group)}
+        
+        if (card.isWarmup) group.warmup = card
+        
+        else group.working = card
+    }
+    return groups
+    
 }
