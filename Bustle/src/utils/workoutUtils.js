@@ -174,3 +174,13 @@ export function groupByExercise(cards){
     return groups
     
 }
+
+export function getMovementNames(exercises, muscleGroup){
+    const inGroup = exercises.filter(ex => ex.muscleGroup === muscleGroup)
+
+    const names = inGroup.map( ex => ex.name)
+
+    const unique = [...new Set(names)]
+
+    return unique.toSorted((a,b) => a.localeCompare(b))
+}

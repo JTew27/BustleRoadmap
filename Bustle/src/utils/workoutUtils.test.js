@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import { workouts, sets } from '../data/sampleData'
-import { getPreviousSets, getLastCompleteDate, getRoutineForDay, getLastSets, getCompletedWorkouts, getLastSessionSets, getNextPosition, getPreviousWorkout, buildEntries, attachExercises, groupByExercise} from './workoutUtils'
+import { getPreviousSets, getLastCompleteDate, getRoutineForDay, getLastSets, getCompletedWorkouts, getLastSessionSets, getNextPosition, getPreviousWorkout, buildEntries, attachExercises, groupByExercise, getMovementNames} from './workoutUtils'
 
 
 describe('getPreviousSets', () => {
@@ -431,6 +431,49 @@ describe('groupByExercise', () => {
       { exerciseId: 31, exercise: pushdown, working: pushdownWorking },
       { exerciseId: 1,  exercise: bench,    warmup: benchWarmup, working: benchWorking },
     ])
+  })
+
+})
+
+
+describe('getMovementNames', () => {
+
+  // SHARED TEST DATA: built so bugs show —
+  //   Bench Press appears TWICE (barbell + dumbbell), names are NOT in A–Z order,
+  //   and a Triceps exercise is mixed in that must never appear under Chest
+  const exercises = [
+    { id: 1,  name: "Bench Press",         type: "barbell",       muscleGroup: "Chest" },
+    { id: 6,  name: "Pec Deck",            type: "machine",       muscleGroup: "Chest" },
+    { id: 4,  name: "Bench Press",         type: "dumbbell",      muscleGroup: "Chest" },
+    { id: 2,  name: "Incline Bench Press", type: "smith machine", muscleGroup: "Chest" },
+    { id: 31, name: "Cable Pushdown",      type: "V-bar",         muscleGroup: "Triceps" },
+  ]
+
+  test('returns [] when no exercises are in that group', () => {
+    // ACT: no exercise in the list is "Legs"
+    const result = getMovementNames(exercises, "Legs")
+
+    // ASSERT: nothing matches, so nothing comes back
+    expect(result).toEqual([])
+  })
+
+  test('lists each movement once, in A–Z order', () => {
+    // ACT: the four Chest exercises (two of them are Bench Press)
+    const result = getMovementNames(exercises, "Chest")
+
+    // ASSERT: worked out by hand —
+    //   Chest names:          Bench Press, Pec Deck, Bench Press, Incline Bench Press
+    //   duplicates removed:   Bench Press, Pec Deck, Incline Bench Press
+    //   sorted A–Z:           Bench Press, Incline Bench Press, Pec Deck
+    expect(result).toEqual(["Bench Press", "Incline Bench Press", "Pec Deck"])
+  })
+
+  test('only includes the chosen muscle group', () => {
+    // ACT: ask for Triceps
+    const result = getMovementNames(exercises, "Triceps")
+
+    // ASSERT: only the one Triceps movement, none of the Chest names
+    expect(result).toEqual(["Cable Pushdown"])
   })
 
 })
