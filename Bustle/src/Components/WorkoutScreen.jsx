@@ -4,8 +4,6 @@ import {db} from '../db'
 import { useEffect, useState } from "react"
 import { ExercisePicker} from "./ExercisePicker"
 
-
-
 export function WorkoutScreen({ dayId, workoutId, onFinish }) {
     async function finishWorkout(){
         await db.workouts.update(workoutId, {finishedAt: new Date().toISOString() })
@@ -32,6 +30,7 @@ export function WorkoutScreen({ dayId, workoutId, onFinish }) {
     
      const groups = groupByExercise(cards)
      const nextPosition = getNextPosition(cards)
+     const usedExerciseIds = cards.filter(c => !c.isWarmup).map(c=> c.exerciseId)
 
     return(
         <div className="Workout-card" 
@@ -50,6 +49,7 @@ export function WorkoutScreen({ dayId, workoutId, onFinish }) {
                 dayId={dayId}
                 workoutId= {workoutId}
                 nextPosition={nextPosition}
+                usedExerciseIds={usedExerciseIds}
                 onAdded={() => {reload(); setPickerOpen(false)}}
                 />
                 )}
