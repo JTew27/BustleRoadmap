@@ -1,6 +1,5 @@
 import { useState, useEffect} from 'react'
 import './App.css'
-import { days } from './data/sampleData'
 import { getLastCompleteDate, formatDate, getTodayDate, getCompletedWorkouts,getPreviousWorkout, buildEntries } from './utils/workoutUtils'
 import {DayCard} from './Components/DayCard'
 import {WorkoutScreen} from './Components/WorkoutScreen'
@@ -12,6 +11,7 @@ function App() {
   const [activeDayId, setActiveDayId] = useState(null)
   const [activeWorkoutId, setActiveWorkoutId] = useState(null)
   const [workoutList, setWorkoutList] = useState([])
+  const [days, setDays] = useState([])
 
   useEffect(() => {
     // Fetch workout list when the component mounts
@@ -21,13 +21,18 @@ function App() {
       const completedWorkouts = getCompletedWorkouts(workouts, sets)
       setWorkoutList(completedWorkouts)
     }
-    
-
-    
-
     fetchWorkoutList()
   }, [activeDayId]) // Re-fetch when activeDayId or activeWorkoutId changes
 
+  useEffect(() => {
+
+    async function getDays(){
+      setDays(await db.days.toArray())
+    }
+    getDays()
+
+
+  }, [])
   async function startWorkout(dayId) {
     const today = getTodayDate()
 
