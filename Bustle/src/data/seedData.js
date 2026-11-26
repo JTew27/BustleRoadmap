@@ -12,12 +12,18 @@ export const days = [
 ]
 
 // Each { } is one row in the `exercises` table.
-// NAMING RULE: name = the movement (e.g. "Bench Press", "Cable Pushdown", "Preacher Curl")
-//              type = the setup that tells variants apart: usually the equipment
-//                     ("barbell", "dumbbell", "smith machine", "cable", "machine", "bodyweight"),
-//                     or the attachment for cable moves ("straight bar", "V-bar")
+// NAMING RULE: name = the movement (e.g. "Bench Press", "Incline Bench Press", "Cable Pushdown")
+//   A different movement (flat vs incline, normal vs reverse curl) = a different NAME.
+// type = whatever tells apart rows that share a name. Pick ONE of these rules per movement:
+//   1. only the equipment changes → type = equipment
+//        Bench Press: "barbell" / "dumbbell" / "smith machine"
+//   2. equipment never changes → put it in the NAME, type = attachment
+//        Cable Pushdown: "straight bar" / "V-bar" / "rope"
+//   3. both change → combine them: "equipment · attachment"
+//        Overhead Tricep Extension: "barbell" / "cable · straight bar" / "cable · rope"
 // Each name + type pair is its OWN exercise with its OWN id, so history never mixes
 //   (e.g. Lateral Raise · dumbbell and Lateral Raise · cable are tracked separately).
+// NEVER change an id: saved sets point at exercises by id. Renaming name/type is safe.
 // muscleGroup: exactly ONE of "Back", "Biceps", "Chest", "Triceps", "Legs", "Shoulders"
 // increment: kg to add when the recommendation says "go up"
 // repMin / repMax: default rep range used the first time the exercise is added to a workout
@@ -36,17 +42,17 @@ export const exercises = [
     { id: 7,  name: "Incline Bench Press",       muscleGroup: "Chest",     type: "dumbbell",      increment: 2,   repMin: 6,  repMax: 8 },
     { id: 8,  name: "Incline Bench Press",       muscleGroup: "Chest",     type: "smith machine", increment: 2.5, repMin: 6,  repMax: 8 },
     { id: 9,  name: "Decline Bench Press",       muscleGroup: "Chest",     type: "barbell",       increment: 2.5, repMin: 6,  repMax: 8 },
-    { id: 10, name: "Peck Deck",                 muscleGroup: "Chest",     type: "machine",       increment: 4,   repMin: 6,  repMax: 10 },
-    { id: 11, name: "incline Chest Press",       muscleGroup: "Chest",     type: "plate loaded",  increment: 2.5, repMin: 6,  repMax: 8 },
+    { id: 10, name: "Pec Deck",                  muscleGroup: "Chest",     type: "machine",       increment: 4,   repMin: 6,  repMax: 10 },
+    { id: 11, name: "Incline Chest Press",       muscleGroup: "Chest",     type: "plate loaded",  increment: 2.5, repMin: 6,  repMax: 8 },
     { id: 12, name: "Decline Chest Press",       muscleGroup: "Chest",     type: "plate loaded",  increment: 2.5, repMin: 6,  repMax: 8 },
-    { id: 13, name: "ISO incline Chest Press",   muscleGroup: "Chest",     type: "plate loaded",  increment: 2.5, repMin: 6,  repMax: 8 },
-    { id: 14, name: "ISO Chest Press",           muscleGroup: "Chest",     type: "plate loaded",  increment: 2.5, repMin: 6,  repMax: 8 },
+    { id: 13, name: "Incline Chest Press",       muscleGroup: "Chest",     type: "iso-lateral",   increment: 2.5, repMin: 6,  repMax: 8 },
+    { id: 14, name: "Chest Press",               muscleGroup: "Chest",     type: "iso-lateral",   increment: 2.5, repMin: 6,  repMax: 8 },
 
     // BACK
     { id: 15, name: "Lat Pulldown",              muscleGroup: "Back",      type: "machine",       increment: 4,   repMin: 6,  repMax: 10 },
-    { id: 16, name: "Seated Cable Row",          muscleGroup: "Back",      type: "V-Bar",         increment: 2.5, repMin: 6,  repMax: 10 },
-    { id: 17, name: "Wide-Grip Lat Pulldown",    muscleGroup: "Back",      type: "machine",       increment: 4,   repMin: 6,  repMax: 10 },
-    { id: 18, name: "Close-Grip Lat Pulldown",   muscleGroup: "Back",      type: "V-Bar",         increment: 4,   repMin: 6,  repMax: 10 },
+    { id: 16, name: "Seated Row",                muscleGroup: "Back",      type: "cable · V-bar", increment: 2.5, repMin: 6,  repMax: 10 },
+    { id: 17, name: "Lat Pulldown",              muscleGroup: "Back",      type: "wide bar",      increment: 4,   repMin: 6,  repMax: 10 },
+    { id: 18, name: "Lat Pulldown",              muscleGroup: "Back",      type: "V-bar",         increment: 4,   repMin: 6,  repMax: 10 },
     { id: 19, name: "Bent Machine Row",          muscleGroup: "Back",      type: "plate loaded",  increment: 4,   repMin: 6,  repMax: 10 },
     { id: 20, name: "Iso Lateral Row",           muscleGroup: "Back",      type: "plate loaded",  increment: 4,   repMin: 6,  repMax: 10 },
     { id: 21, name: "Seated Machine Row",        muscleGroup: "Back",      type: "machine",       increment: 4,   repMin: 6,  repMax: 10 },
@@ -55,22 +61,22 @@ export const exercises = [
     { id: 22, name: "Seated Bicep Curl",         muscleGroup: "Biceps",    type: "dumbbell",      increment: 2,   repMin: 6,  repMax: 10 },
     { id: 23, name: "Preacher Curl",             muscleGroup: "Biceps",    type: "machine",       increment: 2.5, repMin: 6,  repMax: 10 },
     { id: 24, name: "Preacher Curl",             muscleGroup: "Biceps",    type: "barbell",       increment: 2.5, repMin: 6,  repMax: 10 },
-    { id: 25, name: "Reverse Barbell Curl",      muscleGroup: "Biceps",    type: "barbell",       increment: 5,   repMin: 6,  repMax: 10 },
+    { id: 25, name: "Reverse Curl",              muscleGroup: "Biceps",    type: "barbell",       increment: 5,   repMin: 6,  repMax: 10 },
     { id: 26, name: "Bicep Curl",                muscleGroup: "Biceps",    type: "dumbbell",      increment: 2,   repMin: 6,  repMax: 10 },
-    { id: 27, name: "Reverse Plate Curl",        muscleGroup: "Biceps",    type: "barbell plates", increment: 2.5, repMin: 6, repMax: 10 },
-    { id: 28, name: "Cable Bicep Curls",         muscleGroup: "Biceps",    type: "cable",         increment: 4,   repMin: 4,  repMax: 10 },
-    { id: 29, name: "Reverse V-bar Curl",        muscleGroup: "Biceps",    type: "V-Bar",         increment: 2.5, repMin: 6,  repMax: 10 },
+    { id: 27, name: "Reverse Curl",              muscleGroup: "Biceps",    type: "weight plate",  increment: 2.5, repMin: 6,  repMax: 10 },
+    { id: 28, name: "Bicep Curl",                muscleGroup: "Biceps",    type: "cable",         increment: 4,   repMin: 4,  repMax: 10 },
+    { id: 29, name: "Reverse Curl",              muscleGroup: "Biceps",    type: "cable · V-bar", increment: 2.5, repMin: 6,  repMax: 10 },
 
     // TRICEPS
-    { id: 30, name: "Bar Cable Pushdown",            muscleGroup: "Triceps",   type: "straight bar",  increment: 2.5, repMin: 10, repMax: 12 },
-    { id: 31, name: "V Cable Pushdown",            muscleGroup: "Triceps",   type: "V-bar",         increment: 2.5, repMin: 10, repMax: 12 },
-    { id: 32, name: "Overhead Tricep Extension", muscleGroup: "Triceps",   type: "cable",         increment: 2.5, repMin: 10, repMax: 12 },
+    { id: 30, name: "Cable Pushdown",            muscleGroup: "Triceps",   type: "straight bar",  increment: 2.5, repMin: 10, repMax: 12 },
+    { id: 31, name: "Cable Pushdown",            muscleGroup: "Triceps",   type: "V-bar",         increment: 2.5, repMin: 10, repMax: 12 },
+    { id: 32, name: "Overhead Tricep Extension", muscleGroup: "Triceps",   type: "cable · straight bar", increment: 2.5, repMin: 10, repMax: 12 },
     { id: 33, name: "Dips",                      muscleGroup: "Triceps",   type: "bodyweight",    increment: 4,   repMin: 6,  repMax: 10 },
     { id: 34, name: "Dip Machine",               muscleGroup: "Triceps",   type: "machine",       increment: 4,   repMin: 6,  repMax: 10 },
     { id: 35, name: "Single Arm Pushdown",       muscleGroup: "Triceps",   type: "cable",         increment: 4,   repMin: 6,  repMax: 10 },
-    { id: 36, name: "Barbell Overheads",         muscleGroup: "Triceps",   type: "barbell",  increment: 2.5, repMin: 6,  repMax: 8 },
-    { id: 52, name: "Rope Pushdowns",         muscleGroup: "Triceps",   type: "rope",  increment: 2.5, repMin: 6,  repMax: 8 },
-    { id: 53, name: "Rope Overheads",         muscleGroup: "Triceps",   type: "rope",  increment: 2.5, repMin: 6,  repMax: 8 },
+    { id: 36, name: "Overhead Tricep Extension", muscleGroup: "Triceps",   type: "barbell",       increment: 2.5, repMin: 6,  repMax: 8 },
+    { id: 52, name: "Cable Pushdown",            muscleGroup: "Triceps",   type: "rope",          increment: 2.5, repMin: 6,  repMax: 8 },
+    { id: 53, name: "Overhead Tricep Extension", muscleGroup: "Triceps",   type: "cable · rope",  increment: 2.5, repMin: 6,  repMax: 8 },
     
     // LEGS
     { id: 37, name: "Squat",                     muscleGroup: "Legs",      type: "barbell",       increment: 2.5, repMin: 6,  repMax: 8 },
@@ -81,6 +87,7 @@ export const exercises = [
     { id: 42, name: "Calf raises",               muscleGroup: "Legs",      type: "machine",       increment: 4,   repMin: 6,  repMax: 12 },
     { id: 43, name: "Hip abductors",             muscleGroup: "Legs",      type: "machine",       increment: 4,   repMin: 6,  repMax: 12 },
     { id: 54, name: "Hip Thrusts",             muscleGroup: "Legs",      type: "machine",       increment: 4,   repMin: 6,  repMax: 12 },
+    { id: 55, name: "RDL",                      muscleGroup: "Legs", type: "barbell", increment: 2.5, repMin: 8, repMax: 12 },
 
     // SHOULDERS
     { id: 44, name: "Shoulder Press",            muscleGroup: "Shoulders", type: "smith machine", increment: 2.5, repMin: 6,  repMax: 8 },
