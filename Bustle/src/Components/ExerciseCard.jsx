@@ -16,14 +16,45 @@ export function ExerciseCard({ group, workoutId, onChanged, nextPosition }){
         })
         onChanged()
     }
+
+    async function removeEntry(entry){
+        
+        await db.sets
+            .where({ workoutId: workoutId })
+            .and(s => s.positionOrder === entry.positionOrder)
+            .delete()
+
+        await db.workoutExercises.delete(entry.id)
+
+    }
+
+    async function removeExercises(){
+        if (group.warmup){
+            await removeEntry(group.warmup)
+        }
+        if (group.working){
+            await removeEntry(group.working)
+        }
+        onChanged()
+    }
+    
+    async function removeWarmup(){
+        await removeEntry(group.warmup)
+        onChanged()
+    }
+
     return(
         <div className="exercise-card">
-            {/* item.exercise was attached by attachExercises in WorkoutScreen */}
-            <h2>{group.exercise.name}</h2>
-            {!group.warmup && <button onClick={() => addWarmup()}>+ Warm-up</button>}
-            <p>{group.exercise.type}</p>
-            
+            {/* group.exercise was attached by attachExercises in WorkoutScreen */}
+            {/* HEADING: name · type, so two cards of the same movement (e.g. Lat Pulldown) look different */}
+            <h2>{group.exercise.name} · {group.exercise.type}</h2>
+            {/* REP RANGE: read from the exercise, never stored on the entry */}
+            <p>{group.exercise.repMin}–{group.exercise.repMax} reps</p>
 
+            <button onClick={() => removeExercises()}>Remove</button>
+            {/* exactly one of these two shows: + when there is no warm-up, − when there is */}
+            {!group.warmup && <button onClick={() => addWarmup()}>+ Warm-up</button>}
+            {group.warmup && <button onClick={() => removeWarmup()}>− Warm-up</button>}
 
             {group.warmup && <SetList item={group.warmup} workoutId={workoutId} />}
             {group.working && <SetList item={group.working} workoutId={workoutId} />}
