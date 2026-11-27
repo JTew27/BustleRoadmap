@@ -4,8 +4,9 @@ import './index.css'
 import App from './App.jsx'
 import { db, seedDatabase } from './db'
 
-
-window.db = db // make the database available in the browser console for debugging
+// DEV ONLY: expose db in the browser console while running `npm run dev`.
+// Vite replaces import.meta.env.DEV with true (dev) or false (build), so the live site never runs this line.
+if (import.meta.env.DEV) { window.db = db }
 
 seedDatabase().then(() => {
   createRoot(document.getElementById('root')).render(
