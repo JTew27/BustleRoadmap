@@ -21,7 +21,7 @@ export function formatDate(dateString){
 
 export function getTodayDate(){
    
-    return new Date().toISOString().split('T')[0] // "YYYY-MM-DD"
+    return new Date().toLocaleDateString("en-CA").split('T')[0] // "YYYY-MM-DD"
 }
 
 export function getCompletedWorkouts(workouts, sets){

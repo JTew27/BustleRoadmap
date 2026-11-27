@@ -116,9 +116,9 @@ export function SetList({item, workoutId}){
                     //a unique key is needed for each row to help React identify which items have changed, are added, or are removed. Using the index as a key is not ideal if the list can change order, but it's acceptable here since the number of sets is fixed.
                     <div key={index} className="set-row">
                         {/* span like p but stays on the same line and doesn't have a line break after it */}
-                        <span>{item.isWarmup ? `w${row.setNumber}` : `Set ${row.setNumber}`}</span>
+                        <span>{item.isWarmup ? `W${row.setNumber}` : `Set ${row.setNumber}`}</span>
                         {/*   inputMode="decimal" → iPhone shows a number keypad with a "." key (for 2.5 kg) */}
-                        <input type="number" inputMode="decimal" placeholder={lastSet ? `${lastSet.weight}Kg last time` : "kg "} value={row.weight} onChange={(e) => {
+                        <input inputMode="decimal" placeholder={lastSet ? `${lastSet.weight}Kg last time` : "kg "} value={row.weight} onChange={(e) => {
                             const newRows = [...rows] // copy the current rows array
                             newRows[index] = { ...newRows[index], weight: e.target.value } // update the weight of the curr`ent row
                             //setRows(newRows) // update the state with the new array

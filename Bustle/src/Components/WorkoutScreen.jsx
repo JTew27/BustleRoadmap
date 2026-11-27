@@ -12,8 +12,8 @@ export function WorkoutScreen({ dayId, workoutId, onFinish }) {
     }
     const [cards, setCards] = useState([])
 
-    const [reloadKey, SetReloadKey] = useState(0)
-    const reload = () => SetReloadKey(k => k + 1)
+    const [reloadKey, setReloadKey] = useState(0)
+    const reload = () => setReloadKey(k => k + 1)
     const [pickerOpen, setPickerOpen] = useState(false)
 
      useEffect(() => {
