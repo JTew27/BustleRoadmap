@@ -66,8 +66,8 @@ function App() {
       const dayName = days.find(d => d.id === activeDayId)
       return (
         <div>
-         <WorkoutScreen dayId = {activeDayId} workoutId = {activeWorkoutId} onFinish = {() => { setActiveDayId(null); setActiveWorkoutId(null); }} day = {dayName}></WorkoutScreen>
           <button onClick={() => { setActiveDayId(null); setActiveWorkoutId(null); }}>Home</button>
+         <WorkoutScreen dayId = {activeDayId} workoutId = {activeWorkoutId} onFinish = {() => { setActiveDayId(null); setActiveWorkoutId(null); }} day = {dayName}></WorkoutScreen>
         </div>
       )
     }

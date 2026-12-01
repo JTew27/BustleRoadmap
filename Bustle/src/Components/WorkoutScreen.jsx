@@ -54,7 +54,7 @@ export function WorkoutScreen({ dayId, workoutId, onFinish, day}) {
                 />
                 )}
               
-              <button onClick={() => finishWorkout()}> Finish </button>
+              <button className="finish-button" onClick={() => finishWorkout()}> Finish </button>
         </div>
     )
 }
