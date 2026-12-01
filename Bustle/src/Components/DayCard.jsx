@@ -8,8 +8,7 @@ export function DayCard({ name, day, lastDone, onStartWorkout}){
         >
             <h2>{name}</h2>
             <p>Last Complete: {lastDone}</p>
-            {isOpen && <p>Day {day} is open
-                <button onClick={(e) => {e.stopPropagation(); onStartWorkout()}}>Start Workout</button></p>}
+            {isOpen && <button onClick={(e) => {e.stopPropagation(); onStartWorkout()}}>Start Workout</button>}
             
         </div>
     )

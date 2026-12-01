@@ -4,7 +4,7 @@ import {db} from '../db'
 import { useEffect, useState } from "react"
 import { ExercisePicker} from "./ExercisePicker"
 
-export function WorkoutScreen({ dayId, workoutId, onFinish }) {
+export function WorkoutScreen({ dayId, workoutId, onFinish, day}) {
     async function finishWorkout(){
         await db.workouts.update(workoutId, {finishedAt: new Date().toISOString() })
 
@@ -35,7 +35,7 @@ export function WorkoutScreen({ dayId, workoutId, onFinish }) {
     return(
         <div className="Workout-card" 
         >
-            <h1>Log {dayId} Workout {workoutId}</h1>  
+            <h1>{day.name}</h1>  
            
             {groups.map(group => (
                 <ExerciseCard key = {group.exerciseId} group = {group} workoutId = {workoutId} onChanged = {reload} nextPosition = {nextPosition}/>

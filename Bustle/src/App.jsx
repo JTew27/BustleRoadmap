@@ -56,19 +56,17 @@ function App() {
     ? await db.workoutExercises.where({ workoutId: previous.id}).toArray()
     : []
 
-    const id = await db.workouts.add({ dayId, date: today})
+    const id = await db.workouts.add({ dayId, date: today, startedAt: new Date().toISOString(), finishedAt: null })
     await db.workoutExercises.bulkAdd(buildEntries(sourceEntries, id))
-
-    
 
     setActiveWorkoutId(id)
     setActiveDayId(dayId)  
   }
     if(activeDayId !== null) {
-      
+      const dayName = days.find(d => d.id === activeDayId)
       return (
         <div>
-         <WorkoutScreen dayId = {activeDayId} workoutId = {activeWorkoutId} onFinish = {() => { setActiveDayId(null); setActiveWorkoutId(null); }}></WorkoutScreen>
+         <WorkoutScreen dayId = {activeDayId} workoutId = {activeWorkoutId} onFinish = {() => { setActiveDayId(null); setActiveWorkoutId(null); }} day = {dayName}></WorkoutScreen>
           <button onClick={() => { setActiveDayId(null); setActiveWorkoutId(null); }}>Home</button>
         </div>
       )
