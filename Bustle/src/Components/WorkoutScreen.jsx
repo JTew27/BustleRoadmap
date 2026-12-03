@@ -1,4 +1,4 @@
-import {  attachExercises, groupByExercise, getNextPosition} from "../utils/workoutUtils" 
+import {  attachExercises, groupByExercise, groupByMuscleGroup, getNextPosition} from "../utils/workoutUtils" 
 import {ExerciseCard} from "./ExerciseCard"
 import {db} from '../db'
 import { useEffect, useState } from "react"
@@ -15,6 +15,17 @@ export function WorkoutScreen({ dayId, workoutId, onFinish, day}) {
     const [reloadKey, setReloadKey] = useState(0)
     const reload = () => setReloadKey(k => k + 1)
     const [pickerOpen, setPickerOpen] = useState(false)
+    const [collapsed, setCollapsed] = useState([])
+
+    function toggleCollapse(muscleGroup){
+        setCollapsed(prev => {
+            if (prev.includes(muscleGroup)){
+                return prev.filter(m => m !== muscleGroup)
+            }
+
+            return [...prev, muscleGroup]
+        })
+        }
 
      useEffect(() => {
         async function loadWorkoutExercises(){
@@ -37,9 +48,31 @@ export function WorkoutScreen({ dayId, workoutId, onFinish, day}) {
         >
             <h1>{day.name}</h1>  
            
-            {groups.map(group => (
-                <ExerciseCard key = {group.exerciseId} group = {group} workoutId = {workoutId} onChanged = {reload} nextPosition = {nextPosition}/>
-            ))}
+           {groupByMuscleGroup(groups).map(section => {
+            
+            const isCollapsed = collapsed.includes(section.muscleGroup)
+
+            return (
+                <div key={section.muscleGroup} className="muscle-group-section">
+
+                    <button className="muscle-group-header" onClick={() => toggleCollapse(section.muscleGroup)}>
+                        {section.muscleGroup} {isCollapsed ? ">" : "-"}
+                    </button>
+
+                    {!isCollapsed && section.groups.map(group => (
+                        <ExerciseCard
+                            key={group.exerciseId}
+                            group={group}
+                            workoutId={workoutId}
+                            onChanged={reload}
+                            nextPosition={nextPosition}
+                        />
+                    ))}
+                    </div>
+            )
+        })}
+                
+                
 
             <button onClick={() => setPickerOpen(!pickerOpen)}>
                 {pickerOpen ? "Cancel" : "+ Exercise"}

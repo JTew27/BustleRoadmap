@@ -46,8 +46,6 @@ p{
   border: none;
   border-radius: 4px;
   cursor: pointer;
-  width: 100%;
-  display: block;
   
 }
 
@@ -78,4 +76,11 @@ button {
   margin-bottom: 12px;
 }
 
+.muscle-group-section{
+ width: 100%;
+ min-height: 44px;
+ text-align: left;
+ font-size: 18px;
+ font-weight: bold;
+}
 

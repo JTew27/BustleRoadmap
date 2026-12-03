@@ -126,3 +126,24 @@ export function getMovementNames(exercises, muscleGroup){
 
     return unique.toSorted((a,b) => a.localeCompare(b))
 }
+
+export function groupByMuscleGroup(groups){
+    const sections = []
+
+    for (const group of groups){
+
+        const muscleGroup = group.exercise.muscleGroup
+
+        let section = sections.find(s => s.muscleGroup === muscleGroup) 
+    
+
+    if(!section){
+        section ={muscleGroup: muscleGroup, groups: []}
+        sections.push(section)
+    }
+
+    section.groups.push(group)
+
+}
+    return sections
+}

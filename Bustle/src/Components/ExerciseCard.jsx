@@ -1,6 +1,6 @@
 import {SetList} from './SetList'
 import {db} from '../db'
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 // EXERCISECARD: the outer box for one exercise — WHAT it is (name, type, rep range).
 // Everything about its SETS (rows, loading, saving, "Previous") lives in SetList.
@@ -53,7 +53,7 @@ export function ExerciseCard({ group, workoutId, onChanged, nextPosition }){
             {/* group.exercise was attached by attachExercises in WorkoutScreen */}
             <h2>{group.exercise.name} · {group.exercise.type}</h2>
             <p>{group.exercise.repMin}–{group.exercise.repMax} Reps</p>
-            <button aria-label="Options" onClick={() => setMenuOpen(!menuOpen)}>
+            <button className="options-button" aria-label="Options" onClick={() => setMenuOpen(!menuOpen)}>
                 {menuOpen ? "Hide" : "Options"}
             </button>
 

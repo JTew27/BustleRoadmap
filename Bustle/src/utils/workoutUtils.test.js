@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { getLastCompleteDate, getCompletedWorkouts, getLastSessionSets, getNextPosition, getPreviousWorkout, buildEntries, attachExercises, groupByExercise, getMovementNames} from './workoutUtils'
+import { getLastCompleteDate, getCompletedWorkouts, getLastSessionSets, getNextPosition, getPreviousWorkout, buildEntries, attachExercises, groupByExercise, getMovementNames, groupByMuscleGroup} from './workoutUtils'
 
 
 describe('getLastCompleteDate', () => {
@@ -412,4 +412,36 @@ describe('getMovementNames', () => {
     expect(result).toEqual(["Cable Pushdown"])
   })
 
+})
+
+describe('groupByMuscleGroup', () => {
+
+  const exercises = [
+    { id: 1,  name: "Bench Press",         type: "barbell",       muscleGroup: "Chest" },
+    { id: 6,  name: "Pec Deck",            type: "machine",       muscleGroup: "Chest" },
+    { id: 31, name: "Cable Pushdown",      type: "V-bar",         muscleGroup: "Triceps" },
+  ]
+
+  test('returns [] when there are no exercises', () => {
+    const groups = []
+
+    const result = groupByMuscleGroup(groups)
+
+    expect(result).toEqual([])
+  })
+
+  test('returns the groups with the same muscle group together, in the order they first appear', () => {
+    const groups = [
+      { exerciseId: 1,  exercise: exercises[0] },   // Chest
+      { exerciseId: 31, exercise: exercises[2] },   // Triceps
+      { exerciseId: 6,  exercise: exercises[1] },   // Chest again
+    ]
+    const result = groupByMuscleGroup(groups)
+
+    expect(result).toEqual([
+      { muscleGroup: "Chest", groups: [groups[0], groups[2]] },
+      { muscleGroup: "Triceps", groups: [groups[1]] },
+    ])
+  }
+)
 })
