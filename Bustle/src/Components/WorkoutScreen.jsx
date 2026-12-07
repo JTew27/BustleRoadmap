@@ -87,7 +87,9 @@ export function WorkoutScreen({ dayId, workoutId, onFinish, day}) {
                 />
                 )}
               
-              <button className="finish-button" onClick={() => finishWorkout()}> Finish </button>
+              <button className="finish-button" onClick={() => confirm("Are you sure you want to complete this workout?") && finishWorkout()}>
+                Finish
+              </button>
         </div>
     )
 }
